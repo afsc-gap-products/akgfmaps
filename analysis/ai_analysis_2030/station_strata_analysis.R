@@ -1084,20 +1084,39 @@ build_multi_species_subarea_plot <- function(
   color_label,
   palette_vals,
   title_text,
-  base_size = 12,
+  base_size = 15,
   line_alpha = 1
 ) {
   all_years <- sort(unique(biomass_report_comparison$YEAR))
+  band_df <- tibble(
+    BAND = factor(c("\u00b110%", "\u00b15%"), levels = c("\u00b15%", "\u00b110%")),
+    ymin = c(-10, -5),
+    ymax = c(10, 5)
+  )
 
   ggplot(
     sub_df,
     aes(x = YEAR, y = PCT_CHANGE_BIOMASS, group = REPORT_NAME, color = .data[[color_col]])
   ) +
-    geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
+    geom_rect(
+      data = band_df,
+      aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax, fill = BAND),
+      inherit.aes = FALSE,
+      alpha = 0.45
+    ) +
+    geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
     geom_line(linewidth = 0.8, alpha = line_alpha, na.rm = TRUE) +
     geom_point(size = 1.4, alpha = line_alpha, na.rm = TRUE) +
     scale_x_continuous(breaks = all_years, limits = range(all_years)) +
     scale_color_manual(values = palette_vals) +
+    scale_fill_manual(
+      name = "Percent change band",
+      values = c("\u00b15%" = "grey65", "\u00b110%" = "grey85")
+    ) +
+    guides(
+      color = guide_legend(order = 1),
+      fill = guide_legend(order = 2)
+    ) +
     facet_wrap(~ AREA_NAME, ncol = 2) +
     labs(
       x = "Survey year",
@@ -1110,11 +1129,12 @@ build_multi_species_subarea_plot <- function(
       plot.title = element_text(size = 16, face = "bold"),
       plot.subtitle = element_text(size = 12, color = "grey30"),
       axis.text.x = element_text(angle = 60, hjust = 1, size = 8),
-      legend.position = "bottom"
+      legend.position = "bottom",
+      legend.box = "vertical"
     )
 }
 
-make_group_subarea_slide <- function(group_name, group_spp, df, base_size = 12) {
+make_group_subarea_slide <- function(group_name, group_spp, df, base_size = 14) {
   sub_df <- df |>
     filter(REPORT_NAME %in% group_spp, AREA_TYPE == "INPFC") |>
     mutate(
@@ -1132,7 +1152,7 @@ make_group_subarea_slide <- function(group_name, group_spp, df, base_size = 12) 
   )
 }
 
-make_all_groups_subarea_slide <- function(df, group_lookup = species_group_lookup, base_size = 12) {
+make_all_groups_subarea_slide <- function(df, group_lookup = species_group_lookup, base_size = 14) {
   sub_df <- df |>
     filter(AREA_TYPE == "INPFC") |>
     inner_join(group_lookup, by = "REPORT_NAME") |>
