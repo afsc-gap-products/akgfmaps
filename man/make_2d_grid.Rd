@@ -14,18 +14,63 @@ make_2d_grid(
 )
 }
 \arguments{
-\item{obj}{An sf polygon.}
+\item{obj}{An `sf` polygon (or multipolygon) object defining the boundary,
+CRS, and attributes for the grid. For `"polygon"` and `"point"` outputs,
+all non-geometry attributes of `obj` are joined to the resulting grid cells.}
 
-\item{resolution}{Resolution for grid cells. Default = c(3704, 3704), equivalent of 2x2 nautical miles.}
+\item{resolution}{Numeric vector of length 2 (`c(x, y)`) specifying the width
+and height of each grid cell in the units of `obj`'s CRS. Default is
+`c(3704, 3704)` (2 x 2 nautical miles in a meter-based projected CRS).}
 
-\item{output_type}{Type of output as a 1L character vector ("point", "raster", "polygon).}
+\item{output_type}{Character string (length 1) specifying the output format:
+* `"point"` (default): An `sf` `POINT` object containing the geometric
+  centroids of the clipped grid polygons.
+* `"polygon"`: An `sf` `POLYGON` / `MULTIPOLYGON` fishnet intersected with
+  `obj`.
+* `"raster"`: A `terra::SpatRaster` masked to `obj` (keeping only cells
+  whose centers fall inside `obj`, i.e., `touches = FALSE`).}
 
-\item{bbox}{Optional. A 4L numeric vector to define the edges of the interpolation grid c(xmin, ymin, xmax, ymax).}
+\item{bbox}{Optional numeric vector of length 4 (`c(xmin, ymin, xmax, ymax)`)
+defining the outer alignment and origin of the grid. Useful for ensuring
+consistent grid alignment across multiple calls or strata. When supplied,
+the grid is cropped to a 2-cell buffer around `obj` to minimize processing
+time. When `NULL` (default), the bounding box of `obj` is used with a
+1-cell buffer added to `xmax` and `ymax`.}
 
-\item{model}{Character vector indicating the geometry model to use for st_intersection boundaries. Default = "semi-open"; for details see ?s2::s2_options}
+\item{model}{Character string indicating the geometry model passed to
+`sf::st_intersection()` when clipping boundary cells (ignored when
+`output_type = "raster"`). Default is `"semi-open"`. See
+[s2::s2_options()] for available options.}
 
-\item{include_tile_center}{Should the center point of each tile be included in the output? This helps with plotting data because the center point for grid locations after interecting with the stratum shapefile is not always the center of a grid cell since intersected cells are not always squares.}
+\item{include_tile_center}{Logical. If `TRUE` (and `output_type` is
+`"polygon"` or `"point"`), appends `lon_plot` and `lat_plot` columns
+containing the center coordinates of each original, unclipped grid cell.
+This is useful for plotting raster-style tiles, since the centroid of a
+clipped boundary cell will be shifted off the regular grid. Default is
+`FALSE`.}
+}
+\value{
+The returned object depends on `output_type`:
+  * **`"raster"`**: A single-layer `terra::SpatRaster` named `"CELL_ID"`
+    containing unique integer cell IDs, masked to `obj`.
+  * **`"polygon"`**: An `sf` polygon object clipped to `obj` with columns:
+    * `CELL_ID`: Unique integer identifier from the base raster grid.
+    * `lon_plot`, `lat_plot`: Original grid cell center coordinates (only
+      included when `include_tile_center = TRUE`).
+    * All non-geometry attribute columns inherited from `obj`.
+    * `AREA`: Area of each (potentially clipped) cell, returned as a `units`
+      object in the squared units of `obj`'s CRS.
+  * **`"point"`**: An `sf` `POINT` object with the exact same columns as
+    `"polygon"`, where geometries are the centroids of the intersected
+    polygons.
 }
 \description{
-Creates a raster (terra 'SpatRaster'), point grid (sf 'POINT'), or polygon mesh/'fishnet' (sf 'POLYGON') from an sf polygon.
+Creates a regular 2D grid from an `sf` polygon as a `terra` `SpatRaster`, an
+`sf` `POLYGON` mesh ("fishnet"), or an `sf` `POINT` grid of cell centroids.
+}
+\details{
+For `"polygon"` and `"point"` outputs, cells completely contained within a
+single feature of `obj` are preserved without geometry modification, while
+only cells straddling the boundary of `obj` are clipped via
+`sf::st_intersection()`.
 }

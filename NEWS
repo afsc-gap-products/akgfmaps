@@ -1,3 +1,13 @@
+akgfmaps 4.2.3 (December 18, 2026) 
+----------------------------------------------------------------
+
+ENHANCEMENTS
+
+- Modified to make_2d_grid() to separate boundary and interior 
+  grid cell processing, increasing speed by ~10x in GOA
+  bencmark testing.
+  
+
 akgfmaps 4.2.2 (September 11, 2026) 
 ----------------------------------------------------------------
 
