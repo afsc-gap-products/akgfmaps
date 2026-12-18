@@ -1,8 +1,8 @@
 Package: akgfmaps
 Type: Package
 Title: Alaska Groundfish, Crab, and Ecosystem Survey Area Mapping
-Version: 4.2.2
-Date: 2026-09-11
+Version: 4.2.3
+Date: 2026-12-18
 Authors@R: c(person("Sean", "Rohan", email = "sean.rohan@noaa.gov", role = c("aut", "cre")),
     person("Zack", "Oyafuso", email = "zack.oyafuso@noaa.gov", role = "aut"),
     person("Emily", "Markowitz", email = "emily.markowitz@noaa.gov", role = "aut"),
